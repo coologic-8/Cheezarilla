@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHEEZARILLA | Monstrous Cheese. Zero Apologies.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="noise-overlay"></div>
+
+    <nav>
+      <div class="logo">
+        <a href="#">
+          <!-- <img src="logo.png" alt="Cheezarilla Z Logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'40\'><text x=\'0\' y=\'30\' font-family=\'Anton\' font-size=\'40\' fill=\'%23FFD000\'>CHEEZARILLA</text></svg>'"> -->
+        </a>
+      </div>
+      <ul class="nav-menu">
+        <!-- <li><a href="#menu">Burgers</a></li> -->
+        <!-- <li><a href="#menu">Quesadillas</a></li> -->
+        <!-- <li><a href="#menu">Sides</a></li> -->
+        <!-- <li><a href="#menu">Wraps</a></li> -->
+      </ul>
+      <div class="nav-socials mobile-hide">
+        <a href="https://www.instagram.com/cheezarilla?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm3.98-10.169a1.44 1.44 0 11-2.88 0 1.44 1.44 0 012.88 0z"/></svg></a>
+        <a href="https://www.tiktok.com/@cheezarilla?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M19.589 6.686a4.793 4.793 0 01-3.77-4.245V2h-3.445v13.674a2.898 2.898 0 01-5.214-1.344C6.953 11.417 9.176 9.07 12 9.07v-3.41c-4.707 0-8.528 3.821-8.528 8.528 0 4.707 3.821 8.528 8.528 8.528 4.707 0 8.528-3.821 8.528-8.528v-3.14a8.212 8.212 0 004.28 1.189v-3.41c-1.895 0-3.61-.75-4.88-1.954z"/></svg></a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title stagger-1">CHEEZARILLA</h1>
+        <p class="hero-tag stagger-2">Monstrous Cheese. Zero Apologies.</p>
+        <div class="btn-wrapper stagger-3">
+          <button class="btn">ORDER NOW</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="marquee-wrapper">
+      <div class="marquee-content">
+        <!-- Duplicated multiple times to ensure seamless infinite scroll -->
+        <span>🧀 LOADED · 🔥 DANGEROUS · 💥 LEGENDARY · 🖤 NO MERCY · </span>
+        <span>🧀 LOADED · 🔥 DANGEROUS · 💥 LEGENDARY · 🖤 NO MERCY · </span>
+        <span>🧀 LOADED · 🔥 DANGEROUS · 💥 LEGENDARY · 🖤 NO MERCY · </span>
+        <span>🧀 LOADED · 🔥 DANGEROUS · 💥 LEGENDARY · 🖤 NO MERCY · </span>
+        <span>🧀 LOADED · 🔥 DANGEROUS · 💥 LEGENDARY · 🖤 NO MERCY · </span>
+        <span>🧀 LOADED · 🔥 DANGEROUS · 💥 LEGENDARY · 🖤 NO MERCY · </span>
+      </div>
+    </section>
+
+    <section id="menu" class="menu-section">
+      <h2 class="section-title fade-in">THE ARSENAL</h2>
+      <div id="category-nav-scroll" class="category-nav fade-in"></div>
+      <div id="dynamic-categories-container">
+        <!-- Dynamically populated by script.js -->
+      </div>
+    </section>
+
+    <section class="about-strip fade-in">
+      <div class="about-half about-left">
+        <h2>WE DON'T DO SMALL.</h2>
+      </div>
+      <div class="about-half about-right">
+        <p>
+          Listen up. We build meals for people who want maximum flavor and zero
+          compromises. If you're counting calories, you're in the wrong place.
+          We're here to break rules and melt faces with the sickest, most
+          relentless cheese pulls on the planet. Get ready to tap out.
+        </p>
+      </div>
+    </section>
+
+    <section class="testimonials">
+      <div class="test-grid">
+        <div class="quote-card fade-in">
+          <span class="quote-icon">"</span>
+          <p class="quote-text">
+            I blacked out after the Zilla Smash. Woke up covered in cheddar.
+            Zero regrets. 10/10.
+          </p>
+          <div class="stars">★★★★★</div>
+          <div class="reviewer-name">HAMZA K.</div>
+        </div>
+        <div class="quote-card fade-in" style="transition-delay: 0.2s">
+          <span class="quote-icon">"</span>
+          <p class="quote-text">
+            The Fire Fries legitimately altered my brain chemistry. It hurts so
+            good.
+          </p>
+          <div class="stars">★★★★★</div>
+          <div class="reviewer-name">ZARA A.</div>
+        </div>
+        <div class="quote-card fade-in" style="transition-delay: 0.4s">
+          <span class="quote-icon">"</span>
+          <p class="quote-text">
+            I didn't eat the Lava Quesadilla. It ate me. Will be back tomorrow.
+          </p>
+          <div class="stars">★★★★★</div>
+          <div class="reviewer-name">USMAN S.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="location" class="location-section fade-in">
+      <h2 class="section-title">THE LAIR</h2>
+      <div class="map-wrapper">
+        <div class="map-container">
+          <iframe 
+            src="https://maps.google.com/maps?q=Cheezarilla&t=&z=14&ie=UTF8&iwloc=&output=embed" 
+            width="100%" 
+            height="100%" 
+            style="border:0;" 
+            allowfullscreen="" 
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="location-actions">
+          <a href="https://maps.app.goo.gl/zpRzB5VdL2UphQ5x6" target="_blank" rel="noopener noreferrer" class="btn map-btn">
+             &mapstoup; GET DIRECTIONS &mapstoup;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="cta-footer fade-in">
+      <div class="footer-banner">
+        <h2>READY TO GET DESTROYED?</h2>
+        <button class="btn">ORDER NOW</button>
+      </div>
+      <div class="footer-links">
+        <a href="#">Menu</a>
+        <a href="#">Locations</a>
+        <a href="#">Merch</a>
+        <a href="mailto:cheezarilla@gmail.com">cheezarilla@gmail.com</a>
+      </div>
+      <div class="copyright">
+        &copy; 2026 CHEEZARILLA. ALL RIGHTS RESERVED. NO APOLOGIES.
+      </div>
+    </footer>
+
+    <!-- Cart Elements -->
+    <a href="https://wa.me/03115901551" class="floating-wa" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.489-1.761-1.662-2.062-.173-.298-.018-.461.13-.61.134-.135.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+    </a>
+    <div id="floating-cart" class="floating-cart">
+      <span class="cart-icon">🛒</span>
+      <span id="cart-badge" class="cart-badge hidden">0</span>
+    </div>
+
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <div id="cart-drawer" class="cart-drawer">
+      <div class="cart-header">
+        <h2>YOUR ORDER</h2>
+        <button id="close-cart" class="close-btn">&times;</button>
+      </div>
+      <div id="cart-items" class="cart-items">
+        <p class="empty-state">CART IS EMPTY. FIX THAT.</p>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-row">
+          <span>SUBTOTAL</span>
+          <span id="cart-subtotal">Rs. 0</span>
+        </div>
+        <div class="cart-row">
+          <span>DELIVERY</span>
+          <span id="cart-delivery">Rs. 200</span>
+        </div>
+        <div class="cart-row total-row">
+          <span>TOTAL</span>
+          <span id="cart-total">Rs. 0</span>
+        </div>
+        <button id="whatsapp-checkout" class="btn whatsapp-btn" disabled>
+          <svg viewBox="0 0 24 24" class="wa-icon"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.489-1.761-1.662-2.062-.173-.298-.018-.461.13-.61.134-.135.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          ORDER VIA WHATSAPP
+        </button>
+      </div>
+    </div>
+    
+    <!-- CHECKOUT FORM MODAL -->
+    <div id="checkout-modal" class="hidden checkout-modal-overlay">
+      <div class="checkout-box">
+        <h2>CUSTOMER DETAILS</h2>
+        <input type="text" id="cust-name" class="checkout-input" placeholder="YOUR NAME">
+        <input type="tel" id="cust-phone" class="checkout-input" placeholder="PHONE NUMBER">
+        <textarea id="cust-location" class="checkout-input" rows="3" placeholder="DELIVERY ADDRESS"></textarea>
+        
+        <div id="checkout-error" class="error-msg hidden">ALL FIELDS REQUIRED.</div>
+        
+        <button id="confirm-order-btn" class="btn btn-yellow checkout-submit">SEND ORDER TO LAIR</button>
+        <button id="cancel-checkout-btn" class="checkout-cancel">CANCEL</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      (function() {
+        const title = document.querySelector('.hero-title');
+        if (!title) return;
+        let clicks = 0;
+        let lastTime = 0;
+        title.addEventListener('click', function() {
+          const now = Date.now();
+          if (now - lastTime > 3000) clicks = 0;
+          clicks++;
+          lastTime = now;
+          if (clicks === 5) {
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.inset = '0';
+            flash.style.backgroundColor = 'red';
+            flash.style.zIndex = '9999999';
+            flash.style.pointerEvents = 'none';
+            document.body.appendChild(flash);
+            setTimeout(() => {
+              flash.remove();
+              window.location.href = 'admin.html';
+            }, 200);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

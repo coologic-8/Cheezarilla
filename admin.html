@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHEEZARILLA | Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-black: #0a0a0a;
+        --primary-yellow: #ffd000;
+        --secondary-red: #d90429;
+        --highlight-orange: #ff6b00;
+        --text-offwhite: #f5f0e8;
+        --card-gray: #1a1a1a;
+        --font-head: "Anton", sans-serif;
+        --font-body: "Oswald", sans-serif;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background-color: var(--bg-black); color: var(--text-offwhite); font-family: var(--font-body); overflow-x: hidden; }
+      h1, h2, h3, th { font-family: var(--font-head); text-transform: uppercase; }
+      
+      .hidden { display: none !important; }
+      
+      .btn {
+        background-color: var(--secondary-red); color: var(--text-offwhite);
+        font-family: var(--font-head); font-size: 1.2rem; padding: 0.8rem 1.5rem; border: none; cursor: pointer;
+        text-transform: uppercase; transition: all 0.2s; border-radius: 2px;
+      }
+      .btn:hover { transform: scale(1.05); }
+      .btn-yellow { background-color: var(--primary-yellow); color: var(--bg-black); box-shadow: 2px 2px 0 var(--secondary-red); }
+      .btn-yellow:hover { box-shadow: 4px 4px 0 var(--secondary-red); }
+      .btn-orange { background-color: var(--highlight-orange); color: var(--bg-black); }
+
+      /* LOGIN GATE */
+      #login-screen {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(circle at center, #1a0a00 0%, var(--bg-black) 70%);
+        z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        transition: opacity 0.4s;
+      }
+      .login-box h1 { color: var(--primary-yellow); font-size: clamp(3rem, 8vw, 5rem); margin-bottom: 2rem; text-shadow: 4px 4px 0 var(--secondary-red); }
+      .login-input {
+        background: #111; border: 2px solid var(--secondary-red); color: var(--primary-yellow);
+        padding: 1rem; font-size: 1.5rem; text-align: center; font-family: var(--font-body); outline: none; margin-bottom: 1.5rem; display: block; width: 300px; margin-left: auto; margin-right: auto;
+      }
+      .shake { animation: shake 0.4s; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-15px); }
+        50% { transform: translateX(15px); }
+        75% { transform: translateX(-15px); }
+      }
+      .error-text { color: var(--secondary-red); font-weight: bold; font-family: var(--font-head); font-size: 1.5rem; margin-top: 1rem; display: none; }
+
+      /* DASHBOARD HEADER */
+      #admin-dashboard { padding-bottom: 5rem; }
+      header {
+        position: sticky; top: 0; background: #111; border-bottom: 4px solid var(--secondary-red);
+        display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 2rem; z-index: 100;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      }
+      header h2 { color: var(--primary-yellow); margin: 0; font-size: 2rem; letter-spacing: 2px; }
+      
+      .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+      
+      /* TOP BAR */
+      .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+      .top-bar h3 { font-size: 2.5rem; color: var(--primary-yellow); }
+
+      /* MENU TABLE */
+      .table-wrapper { overflow-x: auto; background: var(--card-gray); border-left: 6px solid var(--secondary-red); margin-bottom: 3rem; }
+      table { width: 100%; border-collapse: collapse; text-align: left; min-width: 700px; }
+      th, td { padding: 1.2rem; border-bottom: 1px solid #333; }
+      th { color: var(--text-offwhite); font-size: 1.2rem; background: #222; }
+      td { font-size: 1.1rem; vertical-align: middle; }
+      tbody tr { transition: background-color 0.2s; }
+      tbody tr:hover { background-color: #252525; }
+      .row-highlight { animation: flashYellow 1s; }
+      .row-delete { animation: flashRed 1s; }
+      @keyframes flashYellow { 0% { background-color: rgba(255,208,0,0.3); } 100% { background-color: transparent; } }
+      @keyframes flashRed { 0% { background-color: rgba(217,4,41,0.4); } 100% { background-color: transparent; } }
+
+      .emoji-cell { font-size: 2rem; text-align: center; }
+      .td-desc { max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #888; }
+      
+      /* TOGGLES & ACTIONS */
+      .status-toggle { cursor: pointer; padding: 0.4rem 0.8rem; font-size: 1rem; font-weight: bold; font-family: var(--font-head); border: none; border-radius: 2px; }
+      .status-active { background: var(--primary-yellow); color: var(--bg-black); }
+      .status-hidden { background: #444; color: #aaa; }
+      .action-btns button { padding: 0.5rem 1rem; margin-right: 0.5rem; font-family: var(--font-head); font-size: 1rem; cursor: pointer; border: none; border-radius: 2px; }
+      .edit-btn { background: var(--highlight-orange); color: var(--bg-black); }
+      .delete-btn { background: var(--secondary-red); color: white; }
+      .edit-btn:hover, .delete-btn:hover { filter: brightness(1.2); }
+
+      /* FORM EDITOR */
+      .form-section { background: var(--card-gray); padding: 2rem; border-left: 6px solid var(--primary-yellow); margin-bottom: 3rem; }
+      .form-title { color: var(--primary-yellow); font-size: 2rem; margin-bottom: 1.5rem; text-shadow: 2px 2px 0 var(--secondary-red); }
+      .form-grid { display: grid; gap: 1.5rem; grid-template-columns: 80px 1fr 120px 150px; }
+      .form-desc-full { grid-column: 1 / -1; }
+      @media(max-width: 800px) { .form-grid { grid-template-columns: 1fr; } }
+      
+      .form-group { display: flex; flex-direction: column; position: relative; }
+      label { color: var(--text-offwhite); font-weight: bold; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 1rem; }
+      input, textarea, select {
+        background: #111; color: var(--text-offwhite); border: 2px solid #444; padding: 0.8rem; font-family: var(--font-body); font-size: 1.1rem; outline: none; transition: border-color 0.2s; border-radius: 2px;
+      }
+      textarea { resize: vertical; min-height: 80px; }
+      input:focus, textarea:focus, select:focus { border-color: var(--primary-yellow); }
+      .char-counter { text-align: right; font-size: 0.9rem; color: #888; margin-top: 0.3rem; }
+      
+      .input-error { border-color: var(--secondary-red) !important; }
+      .error-msg { color: var(--secondary-red); font-size: 0.9rem; margin-top: 5px; display: none; font-weight: bold; }
+      .input-error + .error-msg, .input-error + .char-counter + .error-msg { display: block; }
+      
+      .form-footer { margin-top: 2rem; display: flex; gap: 1rem; border-top: 2px solid #333; padding-top: 1.5rem; }
+
+      /* LIVE PREVIEW */
+      .preview-section { margin-top: 4rem; }
+      .preview-toggle { 
+        width: 100%; text-align: left; background: #222; border-left: 6px solid var(--highlight-orange); 
+        display: flex; justify-content: space-between; padding: 1.5rem 2rem; font-size: 1.5rem; font-family: var(--font-head); color: var(--text-offwhite); border-radius: 2px; 
+      }
+      .preview-content { display: none; }
+      .preview-content.open { display: block; }
+      .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+      
+      .menu-card {
+        background-color: #1a1a1a; padding: 2.5rem; border-left: 8px solid var(--secondary-red);
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+      }
+      .menu-card:nth-child(even) { border-left-color: var(--primary-yellow); }
+      .dish-name-h { font-family: var(--font-head); font-size: 2.5rem; color: var(--text-offwhite); margin-bottom: 1rem; line-height: 1.1; letter-spacing: 1px; }
+      .dish-desc-p { font-size: 1.2rem; color: #ccc; margin-bottom: 2rem; line-height: 1.5; }
+      .dish-price-d { font-family: var(--font-head); font-size: 2.2rem; color: var(--secondary-red); display: flex; align-items: center; }
+      .dish-price-d::before { content: ''; display: inline-block; width: 40px; height: 4px; background: var(--primary-yellow); margin-right: 15px; }
+
+    </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>CHEEZARILLA ADMIN</h1>
+      <input type="password" id="pass-input" class="login-input" placeholder="ACCESS CODE" autocomplete="new-password">
+      <button id="login-btn" class="btn btn-yellow" style="width:300px;">ENTER THE LAIR</button>
+      <div id="login-error" class="error-text">ACCESS DENIED. TRY AGAIN.</div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="admin-dashboard" class="hidden">
+    <header>
+      <h2>CHEEZARILLA &middot; ADMIN PANEL</h2>
+      <button id="logout-btn" class="btn">LOGOUT</button>
+    </header>
+
+    <div class="container">
+      
+      <!-- TOP BAR -->
+      <div class="top-bar">
+        <h3>MANAGE MENU</h3>
+        <button id="export-json" class="btn btn-orange">EXPORT MENU JSON</button>
+      </div>
+
+      <!-- TABLE -->
+      <div class="table-wrapper">
+        <table id="menu-table">
+          <thead>
+            <tr>
+              <th>Emoji</th>
+              <th>Item Name</th>
+              
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EDITOR FORM -->
+      <div class="form-section" id="form-scroll">
+        <h3 id="form-title" class="form-title">ADD NEW ITEM</h3>
+        <input type="hidden" id="edit-id">
+        <div class="form-grid">
+          
+          <div class="form-group">
+            <label>Emoji</label>
+            <input type="text" id="i-emoji" placeholder="🍔" maxlength="4">
+            <div class="error-msg">FILL THIS IN</div>
+          </div>
+          
+          <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="i-name" placeholder="THE ZILLA SMASH" style="text-transform: uppercase;">
+            <div class="error-msg">FILL THIS IN</div>
+          </div>
+          
+          <div class="form-group">
+            <label>Price</label>
+            <input type="number" id="i-price" min="0.00" step="0.01" placeholder="12.99">
+            <div class="error-msg">FILL THIS IN</div>
+          </div>
+          
+          <div class="form-group">
+            <label>Status</label>
+            <select id="i-status">
+              <option value="Active">Active</option>
+              <option value="Hidden">Hidden</option>
+            </select>
+          </div>
+          
+          
+            <div class="error-msg">FILL THIS IN</div>
+          </div>
+          
+        </div>
+        <div class="form-footer">
+          <button id="save-btn" class="btn btn-yellow">SAVE ITEM</button>
+          <button id="cancel-btn" class="btn hidden">CANCEL EDIT</button>
+        </div>
+      </div>
+
+      <!-- LIVE PREVIEW -->
+      <div class="preview-section">
+        <button id="preview-toggle" class="btn preview-toggle">
+          PREVIEW LIVE MENU <span id="toggle-arrow">▼</span>
+        </button>
+        <div id="preview-content" class="preview-content">
+          <div class="preview-grid" id="preview-grid">
+            <!-- Cards injected by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- AUTH LOGIC ---
+    const loginScreen = document.getElementById('login-screen');
+    const adminDashboard = document.getElementById('admin-dashboard');
+    const passInput = document.getElementById('pass-input');
+    const loginBtn = document.getElementById('login-btn');
+    const loginError = document.getElementById('login-error');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    // Simple security
+    const checkLogin = () => {
+      if(sessionStorage.getItem('cheez_admin') === 'true') {
+        loginScreen.classList.add('hidden');
+        adminDashboard.classList.remove('hidden');
+        initMenu();
+      }
+    };
+
+    loginBtn.onclick = () => {
+      if(passInput.value === 'cheez2024') {
+        sessionStorage.setItem('cheez_admin', 'true');
+        loginError.style.display = 'none';
+        loginScreen.style.opacity = '0';
+        setTimeout(() => {
+          loginScreen.classList.add('hidden');
+          adminDashboard.classList.remove('hidden');
+          initMenu();
+        }, 400);
+      } else {
+        loginError.style.display = 'block';
+        loginScreen.classList.remove('shake');
+        void loginScreen.offsetWidth; // reflow
+        loginScreen.classList.add('shake');
+      }
+    };
+    passInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') loginBtn.click(); });
+    logoutBtn.onclick = () => {
+      sessionStorage.removeItem('cheez_admin');
+      adminDashboard.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+      loginScreen.style.opacity = '1';
+      passInput.value = '';
+      loginError.style.display = 'none';
+    };
+    checkLogin();
+
+
+    // --- MENU DATA LOGIC ---
+    const STORAGE_KEY = 'cheezarilla_menu_v4';
+    let menuItems = [];
+
+    const defaultItems = [
+  { id: 'm1', emoji: '🍟', name: 'SUPREME NACHOS', price: 499, status: 'Active' },
+  { id: 'm2', emoji: '🍟', name: 'GOLDEN NUGGETS', price: 449, status: 'Active' },
+  { id: 'm3', emoji: '🍟', name: 'ARABIAN NUGGETS', price: 599, status: 'Active' },
+  { id: 'm4', emoji: '🍟', name: 'CHICKEN TEMPURA', price: 499, status: 'Active' },
+  { id: 'm5', emoji: '🍟', name: 'DYNAMITE CHICKEN', price: 549, status: 'Active' },
+  { id: 'm6', emoji: '🍟', name: 'BBQ WINGS', price: 399, status: 'Active' },
+  { id: 'm7', emoji: '🍟', name: 'CRISPY WINGS', price: 299, status: 'Active' },
+  { id: 'm8', emoji: '🍟', name: 'SPICY BUFFALO WINGS', price: 399, status: 'Active' },
+  { id: 'm9', emoji: '🍟', name: 'FRENCH FRIES', price: 350, status: 'Active' },
+  { id: 'm10', emoji: '🍟', name: 'ITALIAN LOADED FRIES', price: 449, status: 'Active' },
+  { id: 'm11', emoji: '🍟', name: 'PIZZA FRIES', price: 499, status: 'Active' },
+  { id: 'm12', emoji: '🌯', name: 'CHICKEN CHIMICHANGA', price: 499, status: 'Active' },
+  { id: 'm13', emoji: '🌯', name: 'CRISP WRAP', price: 399, status: 'Active' },
+  { id: 'm14', emoji: '🌯', name: 'CHICKEN BURRITO', price: 399, status: 'Active' },
+  { id: 'm15', emoji: '🌯', name: 'TRADITIONAL MALAI BOTI WRAP', price: 449, status: 'Active' },
+  { id: 'm16', emoji: '🌯', name: 'BEHARI ROLLS', price: 499, status: 'Active' },
+  { id: 'm17', emoji: '🌯', name: 'MEXICANA BEEF WRAP', price: 499, status: 'Active' },
+  { id: 'm18', emoji: '🍔', name: 'SPECIAL BURGER', price: 850, status: 'Active' },
+  { id: 'm19', emoji: '🍔', name: 'CRISPY BIRD BURGER', price: 450, status: 'Active' },
+  { id: 'm20', emoji: '🍔', name: 'MIGHTY TOWER BURGER', price: 650, status: 'Active' },
+  { id: 'm21', emoji: '🍔', name: 'PARMESAN CHEESE BURGER', price: 499, status: 'Active' },
+  { id: 'm22', emoji: '🍔', name: 'JUNIOR BURGER', price: 299, status: 'Active' },
+  { id: 'm23', emoji: '🍔', name: 'SUB CHUNKY BURGER', price: 499, status: 'Active' },
+  { id: 'm24', emoji: '🍔', name: 'SUB CHICKEN BURGER', price: 499, status: 'Active' },
+  { id: 'm25', emoji: '🍔', name: 'CORNFLEX BURGER', price: 449, status: 'Active' },
+  { id: 'm26', emoji: '🍔', name: 'TEX MEX CHICKEN BURGER', price: 499, status: 'Active' },
+  { id: 'm27', emoji: '🍔', name: 'MOST WANTED BURGER', price: 499, status: 'Active' },
+  { id: 'm28', emoji: '🍔', name: 'NEW MEXICO BURGER', price: 599, status: 'Active' },
+  { id: 'm29', emoji: '🥪', name: 'CLUB SANDWICH', price: 499, status: 'Active' },
+  { id: 'm30', emoji: '🥪', name: 'FRIED CHICKEN SANDWICH', price: 449, status: 'Active' },
+  { id: 'm31', emoji: '🥪', name: 'ROASTED BEEF SANDWICH', price: 599, status: 'Active' },
+  { id: 'm32', emoji: '🥪', name: 'GRILLED CHICKEN PANINI', price: 599, status: 'Active' },
+  { id: 'm33', emoji: '🥪', name: 'GRILLED BEEF PANINI', price: 699, status: 'Active' },
+  { id: 'm34', emoji: '🥪', name: 'SPICY CHUNKY PANINI', price: 449, status: 'Active' },
+  { id: 'm35', emoji: '🍝', name: 'ALFREDO DE POLO', price: 649, status: 'Active' },
+  { id: 'm36', emoji: '🍝', name: 'PENNE ARBIATA', price: 649, status: 'Active' },
+  { id: 'm37', emoji: '🍝', name: 'SOUTHWEST BAKED PASTA', price: 699, status: 'Active' },
+  { id: 'm38', emoji: '🍝', name: 'CRUNCHY PASTA', price: 699, status: 'Active' },
+  { id: 'm39', emoji: '🍝', name: 'LASAGNA CHICKEN', price: 649, status: 'Active' },
+  { id: 'm40', emoji: '🍝', name: 'LASAGNA BEEF', price: 749, status: 'Active' },
+  { id: 'm41', emoji: '🥩', name: 'SWISS MUSHROOM STEAK', price: 1499, status: 'Active' },
+  { id: 'm42', emoji: '🥩', name: 'MORROCAN STEAK', price: 1499, status: 'Active' },
+  { id: 'm43', emoji: '🥩', name: 'MEXICANA STEAK', price: 1499, status: 'Active' },
+  { id: 'm44', emoji: '🥩', name: 'CLASSIC PEPPER STEAK', price: 1499, status: 'Active' },
+  { id: 'm45', emoji: '🥩', name: 'TARRAGON STEAK', price: 1499, status: 'Active' },
+  { id: 'm46', emoji: '🥩', name: 'BUTTER MUSHROOM STEAK', price: 1499, status: 'Active' },
+  { id: 'm47', emoji: '🥩', name: 'COMBO STEAK', price: 2099, status: 'Active' },
+  { id: 'm48', emoji: '🍜', name: 'CHICKEN CHOWMEIN', price: 799, status: 'Active' },
+  { id: 'm49', emoji: '🍜', name: 'CHICKEN CHILLI DRY', price: 999, status: 'Active' },
+  { id: 'm50', emoji: '🍜', name: 'BEEF CHILLI DRY', price: 1099, status: 'Active' },
+  { id: 'm51', emoji: '🍜', name: 'CHICKEN CASHEW NUTS', price: 1099, status: 'Active' },
+  { id: 'm52', emoji: '🍜', name: 'SHASHLIK', price: 1099, status: 'Active' },
+  { id: 'm53', emoji: '🍜', name: 'EGG FRIED RICE', price: 349, status: 'Active' },
+  { id: 'm54', emoji: '🍜', name: 'CHICKEN FRIED RICE', price: 499, status: 'Active' },
+  { id: 'm55', emoji: '🍜', name: 'GARLIC FRIED RICE', price: 349, status: 'Active' },
+  { id: 'm56', emoji: '🍜', name: 'VEGETABLES FRIED RICE', price: 349, status: 'Active' },
+  { id: 'm57', emoji: '🍕', name: 'SPECIAL PIZZA', prices: { 'SMALL': 799, 'MEDIUM': 1199, 'LARGE': 1699, 'FAMILY': 2399 }, status: 'Active' },
+  { id: 'm58', emoji: '🍕', name: 'DEEP DISH PIZZA', prices: { 'SMALL': 799, 'MEDIUM': 1199, 'LARGE': 1699, 'FAMILY': 2399 }, status: 'Active' },
+  { id: 'm59', emoji: '🍕', name: 'CROWN CRUST PIZZA', prices: { 'SMALL': 799, 'MEDIUM': 1199, 'LARGE': 1699, 'FAMILY': 2399 }, status: 'Active' },
+  { id: 'm60', emoji: '🍕', name: 'CALZONE PIZZA', prices: { 'SMALL': 799, 'MEDIUM': 1199, 'LARGE': 1699, 'FAMILY': 2399 }, status: 'Active' },
+  { id: 'm61', emoji: '🍕', name: 'LEBANESE PIZZA', prices: { 'SMALL': 799, 'MEDIUM': 1199, 'LARGE': 1699, 'FAMILY': 2399 }, status: 'Active' },
+  { id: 'm62', emoji: '🍕', name: 'CHICKEN TIKKA PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm63', emoji: '🍕', name: 'FAJITA PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm64', emoji: '🍕', name: 'CREAMY MELT PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm65', emoji: '🍕', name: 'FOUR SEASON PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm66', emoji: '🍕', name: 'BBQ PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm67', emoji: '🍕', name: 'MALAI BOTI PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm68', emoji: '🍕', name: 'PHILLY BEEF PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm69', emoji: '🍕', name: 'PERI PERI PIZZA', prices: { 'SMALL': 599, 'MEDIUM': 999, 'LARGE': 1599, 'FAMILY': 2099 }, status: 'Active' },
+  { id: 'm70', emoji: '🥤', name: 'REGULAR SOFT DRINK', price: 100, status: 'Active' },
+  { id: 'm71', emoji: '🥤', name: '1 LTR SOFT DRINK', price: 200, status: 'Active' },
+  { id: 'm72', emoji: '🥤', name: '1.5 LTR SOFT DRINK', price: 250, status: 'Active' },
+  { id: 'm73', emoji: '🥤', name: 'FRESH LIME', price: 150, status: 'Active' },
+  { id: 'm74', emoji: '🥤', name: 'MINT MARGARITA', price: 250, status: 'Active' }
+];
+
+    function initMenu() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if(stored) {
+        menuItems = JSON.parse(stored);
+      } else {
+        menuItems = [...defaultItems]; // clone
+        saveMenu();
+      }
+      renderTable();
+      renderPreview();
+    }
+
+    function saveMenu() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(menuItems));
+      renderPreview();
+    }
+
+    // --- DOM ELEMENTS ---
+    const tbody = document.getElementById('table-body');
+    const fId = document.getElementById('edit-id');
+    const fEmoji = document.getElementById('i-emoji');
+    const fName = document.getElementById('i-name');
+    const fPrice = document.getElementById('i-price');
+    const fStatus = document.getElementById('i-status');
+    const formTitle = document.getElementById('form-title');
+    const saveBtn = document.getElementById('save-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+
+    // --- RENDER TABLE ---
+    function renderTable() {
+      tbody.innerHTML = '';
+      menuItems.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${item.id}`;
+        tr.innerHTML = `
+          <td class="emoji-cell">${item.emoji}</td>
+          <td style="font-weight:bold; color: var(--primary-yellow);">${item.name}</td>
+          <td style="color: var(--secondary-red); font-weight:bold;">${item.prices ? 'MULTIPLE SIZES' : 'Rs. ' + item.price.toFixed(0)}</td>
+          <td>
+            <button class="status-toggle ${item.status === 'Active' ? 'status-active' : 'status-hidden'}" onclick="toggleStatus('${item.id}')">
+              ${item.status}
+            </button>
+          </td>
+          <td class="action-btns">
+            <button class="edit-btn" onclick="editItem('${item.id}')">EDIT</button>
+            <button class="delete-btn" onclick="deleteItem('${item.id}')">DELETE</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- TABLE ACTIONS ---
+    window.toggleStatus = (id) => {
+      const item = menuItems.find(i => i.id === id);
+      if(item) {
+        item.status = item.status === 'Active' ? 'Hidden' : 'Active';
+        saveMenu();
+        const btn = document.querySelector(`#row-${id} .status-toggle`);
+        btn.innerText = item.status;
+        btn.className = `status-toggle ${item.status === 'Active' ? 'status-active' : 'status-hidden'}`;
+      }
+    };
+
+    window.deleteItem = (id) => {
+      const idx = menuItems.findIndex(i => i.id === id);
+      if(idx > -1) {
+        if(confirm(`DELETE [${menuItems[idx].name}]? NO GOING BACK.`)) {
+          const row = document.getElementById(`row-${id}`);
+          row.classList.add('row-delete');
+          setTimeout(() => {
+            menuItems.splice(idx, 1);
+            saveMenu();
+            renderTable();
+          }, 300);
+        }
+      }
+    };
+
+    window.editItem = (id) => {
+      const item = menuItems.find(i => i.id === id);
+      if(!item) return;
+      fId.value = item.id;
+      fEmoji.value = item.emoji;
+      fName.value = item.name;
+      fPrice.value = item.prices ? '' : item.price;
+      
+      fStatus.value = item.status;
+      
+
+      formTitle.innerText = `EDITING: ${item.name}`;
+      cancelBtn.classList.remove('hidden');
+      document.getElementById('form-scroll').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // --- FORM ACTIONS ---
+
+    const validateForm = () => {
+      let valid = true;
+      [fEmoji, fName].forEach(el => {
+        if(el.value.trim() === '') {
+          el.classList.add('input-error');
+          valid = false;
+        } else {
+          el.classList.remove('input-error');
+        }
+      });
+      const editingItem = fId.value ? menuItems.find(i => i.id === fId.value) : null;
+      if (!editingItem || !editingItem.prices) {
+        if(fPrice.value.trim() === '') {
+          fPrice.classList.add('input-error');
+          valid = false;
+        } else {
+          fPrice.classList.remove('input-error');
+        }
+      } else {
+         fPrice.classList.remove('input-error');
+      }
+      return valid;
+    };
+
+    saveBtn.onclick = () => {
+      if(!validateForm()) return;
+
+      const obj = {
+        emoji: fEmoji.value.trim(),
+        name: fName.value.trim().toUpperCase(),
+        status: fStatus.value
+      };
+      const editingItem = fId.value ? menuItems.find(i => i.id === fId.value) : null;
+      if (editingItem && editingItem.prices) {
+        obj.prices = editingItem.prices;
+      } else {
+        obj.price = parseFloat(fPrice.value);
+      }
+
+      if(fId.value) {
+        // Edit
+        const idx = menuItems.findIndex(i => i.id === fId.value);
+        if(idx > -1) {
+          menuItems[idx] = { ...menuItems[idx], ...obj };
+          saveMenu();
+          renderTable();
+          const row = document.getElementById(`row-${fId.value}`);
+          if(row) {
+            row.classList.add('row-highlight');
+            setTimeout(() => row.classList.remove('row-highlight'), 1000);
+          }
+        }
+      } else {
+        // Add
+        const newId = 'm' + Date.now();
+        obj.id = newId;
+        menuItems.push(obj);
+        saveMenu();
+        renderTable();
+        const row = document.getElementById(`row-${newId}`);
+        if(row) {
+          row.classList.add('row-highlight');
+          setTimeout(() => row.classList.remove('row-highlight'), 1000);
+        }
+      }
+      resetForm();
+    };
+
+    cancelBtn.onclick = resetForm;
+
+    function resetForm() {
+      fId.value = '';
+      fEmoji.value = '';
+      fName.value = '';
+      fPrice.value = '';
+      fStatus.value = 'Active';
+      formTitle.innerText = 'ADD NEW ITEM';
+      cancelBtn.classList.add('hidden');
+      [fEmoji, fName, fPrice].forEach(el => el.classList.remove('input-error'));
+    }
+
+    // --- LIVE PREVIEW ---
+    const previewToggle = document.getElementById('preview-toggle');
+    const previewContent = document.getElementById('preview-content');
+    const previewGrid = document.getElementById('preview-grid');
+    const toggleArrow = document.getElementById('toggle-arrow');
+
+    previewToggle.onclick = () => {
+      previewContent.classList.toggle('open');
+      toggleArrow.innerText = previewContent.classList.contains('open') ? '▲' : '▼';
+    };
+
+    function renderPreview() {
+      previewGrid.innerHTML = '';
+      const activeItems = menuItems.filter(i => i.status === 'Active');
+      if(activeItems.length === 0) {
+        previewGrid.innerHTML = `<h3 style="color:var(--secondary-red); text-align:center;">NO ACTIVE ITEMS</h3>`;
+        return;
+      }
+      activeItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'menu-card';
+        div.innerHTML = `
+          <h3 class="dish-name-h">${item.emoji} ${item.name}</h3>
+          <div class="dish-price-d">${item.prices ? 'MULTIPLE SIZES' : 'Rs. ' + item.price.toFixed(0)}</div>
+        `;
+        previewGrid.appendChild(div);
+      });
+    }
+
+    // --- JSON EXPORT ---
+    document.getElementById('export-json').onclick = () => {
+      if(menuItems.length === 0) return alert('Menu is empty');
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(menuItems, null, 2));
+      const anchor = document.createElement('a');
+      anchor.setAttribute("href", dataStr);
+      anchor.setAttribute("download", "cheezarilla-menu.json");
+      document.body.appendChild(anchor); // requred for firefox
+      anchor.click();
+      anchor.remove();
+    };
+  </script>
+</body>
+</html>
